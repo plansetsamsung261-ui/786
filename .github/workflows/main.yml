@@ -1,0 +1,38 @@
+name: Build Roblox Place
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Rojo
+        run: cargo install rojo --version 7.5.1 --locked
+
+      - name: Build Roblox place
+        run: |
+          mkdir -p build
+          rojo build default.project.json -o build/Antarctic_Last_Signal.rbxl
+
+      - name: Upload compiled place
+        uses: actions/upload-artifact@v4
+        with:
+          name: Antarctic-Last-Signal-rbxl
+          path: build/Antarctic_Last_Signal.rbxl
+          if-no-files-found: error
+          retention-days: 14
